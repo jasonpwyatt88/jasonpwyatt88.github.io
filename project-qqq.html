@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicting the Nasdaq-100 | Jason Wyatt</title>
+<meta name="description" content="Can machine learning predict QQQ? A case study.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+<a class="brand" href="index.html">Jason <span>Wyatt</span></a>
+<nav class="nav"><a href="index.html">Home</a><a href="projects.html" class="active">Projects</a><a href="resume.html">Resume & Contact</a></nav>
+</div></header>
+<main class="wrap">
+
+<section class="article">
+<p class="eyebrow">Case study &middot; Python &middot; Machine learning</p>
+<h1>Can machine learning predict the Nasdaq-100?</h1>
+<p class="lede">Can a model use 25 years of daily price data to predict tomorrow's return, or just whether the market will close up or down?</p>
+<div class="answer"><b>Short answer: no model reliably beat a naive baseline.</b> That's the finding, and the project shows how to reach it honestly instead of reporting an accuracy number that looks good but means nothing.</div>
+<div class="btns"><a class="btn btn-primary" href="https://github.com/jasonpwyatt88/qqq-ml-forecasting">View code on GitHub</a><a class="btn btn-ghost" href="https://github.com/jasonpwyatt88/qqq-ml-forecasting/blob/main/notebooks/qqq_market_prediction.ipynb">Open the notebook</a></div>
+
+<div class="facts">
+<div class="fact"><b>Data</b>QQQ &amp; VIX, Yahoo Finance</div>
+<div class="fact"><b>Period</b>2000&ndash;2025, daily</div>
+<div class="fact"><b>Rows</b>6,483 trading days</div>
+<div class="fact"><b>Models</b>9 + LSTM</div>
+</div>
+
+<h2>The approach</h2>
+<ul>
+<li><b>Split by time:</b> trained on the first 80% of days and tested on the last 20% (late 2020 to 2025), so the models never see the future.</li>
+<li><b>20 features:</b> lagged returns, moving averages, volatility, momentum, RSI, MACD, volume ratios and the daily VIX change.</li>
+<li><b>Models:</b> Linear and Logistic Regression, Random Forest, Gradient Boosting, KNN, Naive Bayes, plus an LSTM neural network.</li>
+<li><b>Fair comparison:</b> every model was scored against a "just guess" baseline.</li>
+</ul>
+
+<h2>Results</h2>
+<div class="table-wrap"><table>
+<tr><th>Task</th><th>Best model</th><th>Score</th><th>Naive baseline</th><th>Beat it?</th></tr>
+<tr><td>Next-day return</td><td>Linear Regression</td><td>RMSE 0.0151</td><td>RMSE 0.0143</td><td>No</td></tr>
+<tr><td>Next-day direction</td><td>Naive Bayes</td><td>55.4% accuracy</td><td>Always "up": 55.4%</td><td>Tie</td></tr>
+<tr><td>5-day direction</td><td>Gradient Boosting</td><td>42.6% accuracy</td><td>Coin flip: 50%</td><td>No</td></tr>
+<tr><td>Next-day return (LSTM)</td><td>LSTM</td><td>RMSE 0.0465</td><td>RMSE 0.0143</td><td>No</td></tr>
+</table></div>
+
+<h2>What I learned</h2>
+<ul>
+<li><b>High accuracy can be an illusion.</b> Two models hit 55% accuracy by predicting "up" almost every day, which is exactly what the market did on 55% of test days.</li>
+<li><b>Simple beat complex.</b> Linear Regression had the lowest error of the trained models; the LSTM had the highest and clearly overfit.</li>
+<li><b>Recent returns and volatility mattered most</b>, but their effect on accuracy was very small.</li>
+</ul>
+
+<div class="fig-row">
+<figure><img src="images/qqq/regression_error_comparison.png" alt="Bar chart of regression error by model" loading="lazy"><figcaption>Regression error by model</figcaption></figure>
+<figure><img src="images/qqq/classification_comparison.png" alt="Classification metrics by model" loading="lazy"><figcaption>Classification metrics by model</figcaption></figure>
+<figure><img src="images/qqq/confusion_matrices.png" alt="Confusion matrices for classifiers" loading="lazy"><figcaption>Confusion matrices show models saying "up" almost every day</figcaption></figure>
+<figure><img src="images/qqq/feature_importance.png" alt="Permutation feature importance" loading="lazy"><figcaption>Permutation feature importance</figcaption></figure>
+</div>
+
+<h2>Limitations</h2>
+<p>One chronological split, price-based features only, and the LSTM used the test set for early stopping. Walk-forward validation and macro data are the natural next steps. Not investment advice.</p>
+<p><b>Tools:</b> Python, pandas, NumPy, scikit-learn, TensorFlow/Keras, Matplotlib, seaborn, Jupyter</p>
+</section>
+
+</main>
+<footer class="site-footer"><div class="wrap">
+Jason Wyatt &middot; Data analysis portfolio &middot; <a href="https://github.com/jasonpwyatt88">GitHub</a> &middot; <a href="https://www.linkedin.com/in/jasonpwyatt/">LinkedIn</a>
+</div></footer>
+</body>
+</html>

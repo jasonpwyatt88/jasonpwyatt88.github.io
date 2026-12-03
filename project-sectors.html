@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do Sector Winners Keep Winning? | Jason Wyatt</title>
+<meta name="description" content="A SQL and Python study of 110 stocks across 11 sectors versus SPY.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+<a class="brand" href="index.html">Jason <span>Wyatt</span></a>
+<nav class="nav"><a href="index.html">Home</a><a href="projects.html" class="active">Projects</a><a href="resume.html">Resume & Contact</a></nav>
+</div></header>
+<main class="wrap">
+
+<section class="article">
+<p class="eyebrow">Case study &middot; SQL &middot; Python &middot; Finance analytics</p>
+<h1>Do sector winners keep winning?</h1>
+<p class="lede">Which stock sectors beat the S&amp;P 500 (SPY) from 2020 to 2026, did they beat it once risk is counted, and would picking last period's winners have worked?</p>
+<div class="answer"><b>Short answer:</b> seven of 11 sectors beat SPY on total return, but only two beat it on a risk-adjusted basis. And picking past winners didn't work: the best sector combination from 2020&ndash;2023 finished 1,190th of 2,047 in 2024&ndash;2026.</div>
+<div class="btns"><a class="btn btn-primary" href="https://github.com/jasonpwyatt88/portfolio-analysis">View code on GitHub</a><a class="btn btn-ghost" href="https://github.com/jasonpwyatt88/portfolio-analysis/blob/main/notebooks/analysis.ipynb">Open the notebook</a></div>
+
+<div class="facts">
+<div class="fact"><b>Universe</b>110 stocks, 11 sectors</div>
+<div class="fact"><b>Period</b>Jan 2020 &ndash; Aug 2026, daily</div>
+<div class="fact"><b>Rows</b>183,480 prices</div>
+<div class="fact"><b>Combinations tested</b>2,047</div>
+</div>
+
+<h2>The approach</h2>
+<ul>
+<li><b>Pipeline:</b> Python downloads daily prices from Yahoo Finance and loads a SQLite database with 4 tables and 5 SQL views for daily, monthly and sector-level returns.</li>
+<li><b>Data quality first:</b> the pipeline stops on bad data instead of producing silently wrong returns. Two stocks with unusable history (EA after delisting, EQR with gaps) were replaced with same-industry peers, and the trade-off was documented.</li>
+<li><b>Two benchmarks:</b> SPY, plus an equal-weighted basket of all 110 stocks (EW110), so sector picking isn't confused with the effect of equal weighting.</li>
+<li><b>Risk-adjusted:</b> compared sectors on Sharpe ratio, not just return.</li>
+<li><b>Out-of-sample test:</b> chose the best of all 2,047 sector combinations on 2020&ndash;2023, then measured them on 2024&ndash;2026.</li>
+</ul>
+
+<h2>Results</h2>
+<div class="table-wrap"><table>
+<tr><th>Question</th><th>Answer</th></tr>
+<tr><td>Sectors beating SPY on total return</td><td>7 of 11 (Information Technology led at 438%)</td></tr>
+<tr><td>Sectors beating SPY on Sharpe ratio</td><td>2 of 11</td></tr>
+<tr><td>Equal-weighted 110-stock basket vs SPY</td><td>Beat SPY on both return and Sharpe</td></tr>
+<tr><td>Did 2020&ndash;2023 rankings predict 2024&ndash;2026?</td><td>Barely: rank correlation 0.117</td></tr>
+<tr><td>Where the top-10 past winners landed</td><td>Median rank 1,296 of 2,047, worse than a random pick (1,024)</td></tr>
+</table></div>
+
+<h2>What I learned</h2>
+<ul>
+<li><b>Outperformance usually came with more risk.</b> Every sector that beat the benchmarks on annual return was also more volatile.</li>
+<li><b>Past winners were really one bet.</b> All ten top combinations included Information Technology, so they rose and fell together.</li>
+<li><b>Diversification matters.</b> Past winners were more correlated with each other (0.646) than the average sector pair (0.578).</li>
+<li><b>Data checks are part of the analysis.</b> One dropped gap can quietly turn a multi-day move into a "one-day" return, so the pipeline proves there are none before calculating anything.</li>
+</ul>
+
+<figure><img src="images/sectors/total_return.png" alt="Total return by sector, January 2020 to August 2026" loading="lazy"><figcaption>Total return by sector vs SPY and the equal-weighted benchmark</figcaption></figure>
+<div class="fig-row">
+<figure><img src="images/sectors/risk_return.png" alt="Annualized return vs volatility by sector" loading="lazy"><figcaption>Return vs risk: points above the dashed line beat SPY's Sharpe ratio</figcaption></figure>
+<figure><img src="images/sectors/is_vs_oos_sharpe.png" alt="In-sample vs out-of-sample Sharpe for 2,047 combinations" loading="lazy"><figcaption>2020&ndash;2023 vs 2024&ndash;2026 Sharpe for every combination</figcaption></figure>
+</div>
+<figure><img src="images/sectors/winner_correlation.png" alt="Correlation matrix of daily sector returns" loading="lazy"><figcaption>Correlation of daily returns across the 11 sectors</figcaption></figure>
+
+<h2>Limitations</h2>
+<p>The 10 stocks per sector were partly chosen for popularity, which likely pushes results up. The period includes the unusual 2020&ndash;2022 pandemic market, and the out-of-sample test uses one split rather than rolling windows. Next steps: a Tableau Public dashboard and rolling-window tests. Not investment advice.</p>
+<p><b>Tools:</b> Python (pandas, Matplotlib), SQLite and SQL views, Jupyter, yfinance</p>
+</section>
+
+</main>
+<footer class="site-footer"><div class="wrap">
+Jason Wyatt &middot; Data analysis portfolio &middot; <a href="https://github.com/jasonpwyatt88">GitHub</a> &middot; <a href="https://www.linkedin.com/in/jasonpwyatt/">LinkedIn</a>
+</div></footer>
+</body>
+</html>

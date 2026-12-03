@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forecasting MNQ hourly range | Jason Wyatt</title>
+<meta name="description" content="Forecasting the next hour's price range of MNQ futures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+<a class="brand" href="index.html">Jason <span>Wyatt</span></a>
+<nav class="nav"><a href="index.html">Home</a><a href="projects.html" class="active">Projects</a><a href="resume.html">Resume & Contact</a></nav>
+</div></header>
+<main class="wrap">
+
+<section class="article">
+<p class="eyebrow">Case study &middot; Python &middot; Forecasting</p>
+<h1>How big will the next hour's price range be?</h1>
+<p class="lede">Traders and risk managers need a quick read on how much the market might move. This project forecasts the next 60-minute high-to-low range of Micro E-mini Nasdaq-100 futures (MNQ) during the first 90 minutes of the trading day.</p>
+<div class="answer"><b>Short answer:</b> a regularized Ridge model cut error 37% versus guessing the average, but it only tied a simple volatility rule of thumb (ATR). The model was frozen before the final test data was even downloaded.</div>
+<div class="btns"><a class="btn btn-primary" href="https://github.com/jasonpwyatt88/mnq-range-forecasting">View code on GitHub</a><a class="btn btn-ghost" href="https://github.com/jasonpwyatt88/mnq-range-forecasting/blob/main/notebooks/mnq_range_forecasting.ipynb">Open the notebook</a></div>
+
+<div class="facts">
+<div class="fact"><b>Data</b>MNQ 5-minute bars</div>
+<div class="fact"><b>Development</b>49 trading days</div>
+<div class="fact"><b>Final test</b>15 untouched days</div>
+<div class="fact"><b>Forecasts tested</b>270</div>
+</div>
+
+<h2>The approach</h2>
+<ul>
+<li><b>Clear question:</b> at each 5-minute mark from 9:30 to 10:55 a.m. ET, predict the next hour's range as a % of price.</li>
+<li><b>Data checks:</b> every input file verified by fingerprint, with ordered timestamps and valid bars.</li>
+<li><b>Leak-proof validation:</b> cross-validation split by whole trading days with a one-day gap, and scaling learned inside each training fold only.</li>
+<li><b>Freeze, then test:</b> the model and evaluation rules were locked in writing before three new weeks of data were downloaded.</li>
+<li><b>Is the difference real?</b> A 5,000-sample bootstrap over trading days checked whether the model truly beat the baseline.</li>
+</ul>
+
+<h2>Results on the untouched test period</h2>
+<div class="table-wrap"><table>
+<tr><th>Model</th><th class="num">MAE (pct. pts)</th><th class="num">RMSE (pct. pts)</th><th class="num">vs. average</th><th class="num">RMSE, $ per contract</th></tr>
+<tr><td><b>Frozen Ridge (selected)</b></td><td class="num">0.162</td><td class="num"><b>0.209</b></td><td class="num"><b>37% lower</b></td><td class="num"><b>$127</b></td></tr>
+<tr><td>ATR rule of thumb</td><td class="num"><b>0.156</b></td><td class="num">0.214</td><td class="num">34% lower</td><td class="num">$131</td></tr>
+<tr><td>Development average</td><td class="num">0.233</td><td class="num">0.263</td><td class="num">reference</td><td class="num">$159</td></tr>
+</table></div>
+
+<h2>What I learned</h2>
+<ul>
+<li><b>Current volatility is genuinely informative</b> about the next hour's range. Both the model and the ATR rule clearly beat the average.</li>
+<li><b>Ridge vs. ATR is a tie.</b> Ridge won on RMSE, ATR on MAE, and the bootstrap interval crossed zero.</li>
+<li><b>Complexity didn't pay.</b> Random Forest and Gradient Boosting didn't beat the regularized linear model, and adding order flow data made them slightly worse.</li>
+<li><b>The expected range shrinks through the morning</b>, from about 0.9% at the open to about 0.5% by 11 a.m.</li>
+</ul>
+
+<figure><img src="images/mnq/fresh_period_evaluation.png" alt="Final test error, forecasts and residuals" loading="lazy"><figcaption>Final test period: error, forecasts and residuals</figcaption></figure>
+<div class="fig-row">
+<figure><img src="images/mnq/cv_model_comparison.png" alt="Cross-validation error by model" loading="lazy"><figcaption>Cross-validation error by model</figcaption></figure>
+<figure><img src="images/mnq/fresh_daily_stability.png" alt="Daily error on the final test" loading="lazy"><figcaption>Daily error on the final test</figcaption></figure>
+</div>
+
+<h2>Limitations</h2>
+<p>About 13 weeks of data in total and only 15 test days, so it covers a narrow range of market conditions. It forecasts range size only, not direction or profit. Next step: keep the model frozen and extend the test over more weeks. Not investment advice.</p>
+<p><b>Tools:</b> Python, pandas, NumPy, scikit-learn (Ridge, Lasso, splines, Random Forest, Gradient Boosting, pipelines), Matplotlib, Jupyter</p>
+</section>
+
+</main>
+<footer class="site-footer"><div class="wrap">
+Jason Wyatt &middot; Data analysis portfolio &middot; <a href="https://github.com/jasonpwyatt88">GitHub</a> &middot; <a href="https://www.linkedin.com/in/jasonpwyatt/">LinkedIn</a>
+</div></footer>
+</body>
+</html>
